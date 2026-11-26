@@ -1,10 +1,11 @@
 import axe from 'axe-core'
 import { VIEWPORTS, discoverScreens, joinUrl, launchBrowser, setViewport, visit } from '../browser.mjs'
+import { pressPrimary } from './journey.mjs'
 import { judgeWalk, walkKeyboard } from './keyboard.mjs'
 import { ensureServer } from '../server.mjs'
 
 export const name = 'runtime'
-export const phases = ['standards', 'devices', 'performance', 'states', 'security']
+export const phases = ['health', 'standards', 'devices', 'performance', 'states', 'security']
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 const IGNORE_SELECTORS = ['nextjs-portal', 'vite-error-overlay', '#__next-build-watcher', '[data-nextjs-toast]', 'astro-dev-toolbar']
@@ -150,9 +151,12 @@ export async function run(ctx) {
       if (!axeHits.has(id)) axeHits.set(id, [])
       return axeHits.get(id)
     }
-    const grouped = { overflow: [], targets: [], inputs: [], images: [], h1none: [], h1many: [], console: [], errors: [], failed: [], slow: [], shifty: [], status: [], obscured: [], traps: [], cycles: [], jumps: [] }
+    const grouped = { overflow: [], targets: [], inputs: [], images: [], h1none: [], h1many: [], console: [], errors: [], failed: [], slow: [], shifty: [], status: [], obscured: [], traps: [], cycles: [], jumps: [], dead: [] }
     let keyboardChecked = 0
     let keyboardFailed = false
+    let journeyPressed = 0
+    let journeyFailed = false
+    const journeySkipped = []
     const screenCount = (n) => (n === 1 ? '1 screen' : `${n} screens`)
     const focusName = (stop) => stop.name || stop.key
 
@@ -213,6 +217,15 @@ export async function run(ctx) {
             }
           } catch {
             keyboardFailed = true
+          }
+          try {
+            const press = await pressPrimary(page)
+            if (press.pressed) {
+              journeyPressed++
+              if (press.dead) grouped.dead.push({ screen: screen.route, line: `${screen.route}: "${press.name}"` })
+            } else if (press.name) journeySkipped.push(`${screen.route}: "${press.name}"`)
+          } catch {
+            journeyFailed = true
           }
         }
         if (mobile) {
@@ -287,6 +300,10 @@ export async function run(ctx) {
       const s = screensOf(grouped.cycles)
       findings.push({ id: 'runtime.focus-cycle', phase: 'standards', severity: 'P2', confidence: 'needs-human', screen: s[0], screens: s, what: `On ${screenCount(s.length)}, Tab cycles inside a group of controls and Escape does not leave that group.`, why: 'This is sometimes a dialog that forgot an Escape key, and sometimes a trap that keeps people away from the rest of the page. A person needs to check which.', fix: 'If it is a dialog, close it on Escape and return focus to whatever opened it. If it is not, let Tab move out of the group.', effort: '30 min', evidence: list(grouped.cycles.map((item) => item.line)), evidenceKey: 'focus-cycle', source: ['WCAG 2.2 SC 2.1.2'] })
     }
+    if (grouped.dead.length) {
+      const s = screensOf(grouped.dead)
+      findings.push({ id: 'runtime.dead-action', phase: 'health', severity: 'P1', confidence: 'needs-human', screen: s[0], screens: s, what: `On ${screenCount(s.length)}, the main button does nothing when pressed.`, why: 'Someone clicks it and stays where they are. That usually means the button was left over from an earlier version, or the action was never connected.', fix: 'Press the button named below and connect it to the action it promises. If it only works once a form is filled in, say so on the button and accept this finding.', effort: '30 min', evidence: list(grouped.dead.map((item) => item.line)), evidenceKey: 'dead-action', source: ['preflight'] })
+    }
     if (grouped.jumps.length) {
       const s = screensOf(grouped.jumps)
       findings.push({ id: 'runtime.focus-order', phase: 'standards', severity: 'P2', confidence: 'needs-human', screen: s[0], screens: s, what: `On ${screenCount(s.length)}, keyboard focus jumps to a control far from the one before it.`, why: 'People who tab expect focus to follow the page from top to bottom. A long jump often means the order in the code does not match the layout. Sometimes that order is intentional, so this needs a person to confirm.', fix: 'Put the controls in the same order in the markup as they appear on the page, and remove tabindex values above 0. If a jump is intentional, accept this finding.', effort: '30 min', evidence: list(grouped.jumps.map((item) => item.line)), evidenceKey: 'focus-order', source: ['WCAG 2.2 SC 2.4.3'] })
@@ -346,6 +363,9 @@ export async function run(ctx) {
     } else {
       ctx.notChecked.push('Security headers: only checked on a live site. Run again with --url https://your-site.com once it is published.')
     }
+    ctx.notChecked.push('Main journey: the main button (sign up, get started, contact, generate, and similar) was pressed when that could not submit a filled-in form, pay, delete or leave the site. A button that only works after the form is filled in, and a success message that is faked in code, still need a person.')
+    if (journeySkipped.length) ctx.notChecked.push(`Main button left for a person, because pressing it could submit, pay, delete or leave the site: ${journeySkipped.slice(0, 6).join('; ')}${journeySkipped.length > 6 ? '…' : ''}.`)
+    if (journeyFailed) ctx.notChecked.push(journeyPressed ? 'Main journey: the button press did not finish on at least one screen.' : 'Main journey: the button press did not complete, so a button that does nothing may have been missed.')
     if (keyboardChecked) ctx.notChecked.push('Keyboard: Tab, Shift+Tab and Escape were tried on each screen as it first loads, up to 40 controls. This catches focus hidden under sticky bars and keys that get stuck. It does not open closed menus or dialogs, and a long jump in focus order still needs a person to decide if that order makes sense.')
     if (keyboardFailed) ctx.notChecked.push(keyboardChecked ? 'Keyboard walk: it did not finish on at least one screen, so hidden focus and keyboard traps may be missing there.' : 'Keyboard walk: it did not complete, so focus hidden under sticky bars and keyboard traps were not checked.')
     ctx.notChecked.push('Signed-in screens: pages behind a login were seen as signed-out visitors see them.')

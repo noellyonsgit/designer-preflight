@@ -6,7 +6,7 @@
 
 Keep it short and in this order:
 
-1. **The verdict in one sentence**, with what it means. For example: "Ready to share with care: nothing is blocking, but there are 4 things worth fixing soon."
+1. **The verdict in one sentence**, with what it means. For example: "Ready to share with care: nothing is blocking, but there are 4 things worth fixing soon." Say that a clean result on one kind of check is not a result on the others. A clean accessibility scan does not mean the main journey works, and a working journey does not mean a key is safe.
 2. **What changed:** the fix groups you applied, in plain words, and which screens look different (point to `.preflight/diff/` for the pictures).
 3. **What is left, and why it matters:** most urgent first, one line each. Say which ones they decided to accept.
 4. **What only they can do:** for example rotating a key in a dashboard, setting a header in the host, or checking the Supabase Security Advisor. Give numbered steps.

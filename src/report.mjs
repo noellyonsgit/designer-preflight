@@ -95,6 +95,8 @@ export function buildReport(root) {
     '',
     'Each problem says what is wrong, why it matters to the people using your site, and how to fix it. Start at the top. You can ask your AI agent to "fix the pre-flight findings"; it will ask before it changes anything. If you decide a problem does not matter, tell the agent to accept the risk and it will stop flagging it.',
     '',
+    'A clean result on one kind of check is not a result on the others. A clean accessibility scan does not mean the main journey works, and a working journey does not mean a key is safe.',
+    '',
     '## What needs doing',
     '',
     section('Fix before you share', 'These can expose data, cost money, or break the site for many people.', bySeverity('P0')),

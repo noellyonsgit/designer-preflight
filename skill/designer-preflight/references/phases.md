@@ -22,13 +22,14 @@ Each phase lists what it is for (in plain words), what the automatic checks alre
 
 **For the designer:** "Checking that the project can actually be built and published, and that the main journey works."
 
-- Automatic: install state, typecheck, lint, production build, tests, Node version pinning, `next lint` removed in Next.js 16, screens that fail to load, failed requests and crashes.
-- You: read the code behind the main action and look for:
+- Automatic: install state, typecheck, lint, production build, tests, Node version pinning, `next lint` removed in Next.js 16, screens that fail to load, failed requests and crashes. On each screen the scan also presses the main button (sign up, get started, contact, generate, and similar) when that press cannot submit a form, pay, delete or leave the site. A button that does nothing is a finding.
+- You: read the code behind the main action. The press cannot see a faked success. Look for:
   - fake or stubbed behaviour, such as `setTimeout` pretending to save, hard-coded success messages or mock data in production paths;
   - forms that post nowhere;
   - buttons with no handler;
   - environment variables the code needs but nobody has set.
-- Done when: the build passes, or the reason it fails is a finding, and the main journey has been traced end to end.
+  If the report says the button was left for a person, read the handler and tell them what to try. A further browser check goes through `scripts/run.mjs`.
+- Done when: the build passes, or the reason it fails is a finding, the scan has pressed the main button or recorded why it did not, and you have read the handler for stubs.
 
 ## 3. Leftovers from earlier versions (`leftovers`)
 

@@ -41,7 +41,7 @@ Run every command from the project folder. `<skill>` is the folder this file is 
 | Command | What it does |
 | --- | --- |
 | `node <skill>/scripts/run.mjs doctor` | Shows what this computer can check (Chrome, git, FlowMap, optional scanners). |
-| `node <skill>/scripts/run.mjs scan . --json` | Runs every automatic check (build, packages, secrets, leftovers, design drift, markup, browser support, and every screen in Chrome at desktop, iPhone and Android sizes). Saves `.preflight/findings.json` and `.preflight/report.md`. Takes 1 to 5 minutes. |
+| `node <skill>/scripts/run.mjs scan . --json` | Runs every automatic check (build, packages, secrets, leftovers, design drift, markup, browser support, and every screen in Chrome at desktop, iPhone and Android sizes, including a press of the main button). Saves `.preflight/findings.json` and `.preflight/report.md`. Takes 1 to 5 minutes. |
 | `node <skill>/scripts/run.mjs scan . --only <phases> --json` | Re-runs only some phases, for example `--only security,devices`. |
 | `node <skill>/scripts/run.mjs baseline .` | Screenshots every screen at 4 sizes before any fixes. |
 | `node <skill>/scripts/run.mjs compare .` | Screenshots again and lists every screen that changed, with red-highlighted diff images in `.preflight/diff/`. |
@@ -88,7 +88,7 @@ Work through these in order. After each phase, briefly tell the designer what yo
 1. Run `scan . --json`. Use `--url` if the designer already has the site running.
 2. Read the findings. Sanity-check anything surprising by opening the file. If a finding is wrong, mark it `accepted-risk` with a note explaining why it is a false alarm.
 3. Do the review the tool cannot do, using the reference file for each phase. Add what you find with `add`:
-   - **2. Health:** does the main journey actually work? Read the code for the primary action (sign up, checkout, contact form, generate). Is anything stubbed, faked or hard-coded?
+   - **2. Health:** does the main journey actually work? The scan presses the main button when that cannot submit a form, pay, delete or leave the site, and reports a button that does nothing. Still read the code for the primary action (sign up, checkout, contact form, generate). A click that shows a faked success is still a stub. Look for anything stubbed, faked or hard-coded, a form that posts nowhere, and environment variables the code needs but nobody has set.
    - **3. Leftovers from earlier versions** (`references/cruft.md`): duplicate components doing the same job, abandoned routes, dead feature flags, two ways of doing the same thing, out-of-date agent rule files.
    - **4. Standards** (`references/accessibility.md`): keyboard use of menus, modals and custom controls that start closed; whether a focus-order jump is meaningful; headings; forms; motion. The scan already tabs through each screen as it first loads. Follow the framework's own conventions.
    - **5. Security** (`references/security.md`): every API route and server action checks who is calling; database rules (Supabase RLS); payment webhooks are verified; AI endpoints have rate limits and spending caps; uploads are checked; user content is not inserted as raw HTML; cookie consent and privacy policy if there is tracking.
@@ -122,7 +122,7 @@ Work through these in order. After each phase, briefly tell the designer what yo
 ### 11. Verdict
 
 - Run `report .` and `status . --json`. The verdict is **NO-SHIP** if any P0 is open, **PASS WITH RISKS** if P1s are open or risks were accepted, and **PASS** otherwise.
-- Tell the designer the verdict in one sentence, then: what you fixed, what is left and why it matters, what they must do themselves, and the ten-minute phone check in `.preflight/report.md`.
+- Tell the designer the verdict in one sentence, then: what you fixed, what is left and why it matters, what they must do themselves, and the ten-minute phone check in `.preflight/report.md`. A clean result on one kind of check is not a result on the others: a clean accessibility scan does not mean the main journey works, and a working journey does not mean a key is safe.
 - Point them to `.preflight/report.md` for the full list. Mention that the `preflight/` branch holds every change, and how to merge it when they are happy.
 
 ## Adding your own findings

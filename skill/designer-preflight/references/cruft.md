@@ -41,6 +41,7 @@ Ask specifically about things that may be intentional:
 ## Design drift: consolidating, not redesigning
 
 - Collect the raw colours. Near-duplicates (for example `#1a1a1a` and `#1b1b1b`) usually mean "the same colour, typed twice". Propose one token per colour and show the designer the palette before changing anything.
+- When two components are the same control, keep one. Before deleting the other, list what it does that the one you keep does not (a size, a colour, an icon, a loading state) and move that behaviour across. Anything you cannot move would disappear for the people using it.
 - Do not change how anything looks while consolidating. The screenshot comparison should show no change. If it does, the "duplicate" was not really a duplicate: ask.
 - Tailwind v4 keeps tokens in CSS with `@theme`. Tailwind v3 keeps them in `tailwind.config.js`. Plain CSS uses custom properties on `:root`.
 

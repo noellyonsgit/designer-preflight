@@ -85,6 +85,8 @@ describe('overlapping components', () => {
     assert.match(overlap[0].what, /Button and PrimaryButton/)
     assert.doesNotMatch(overlap[0].what, /IconButton/)
     assert.match(overlap[0].what, /variant/)
+    assert.match(overlap[0].fix, /disappear/)
+    assert.match(overlap[0].fix, /variant/)
   })
 
   test('two buttons with no shared setting are not reported', () => {

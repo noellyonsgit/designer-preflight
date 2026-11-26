@@ -10,7 +10,7 @@ It is built for **Claude Code, Codex and Cursor**, using the open [Agent Skills]
 - **Accessibility:** screen readers, keyboard use, contrast, labels and focus.
 - **Phones:** Safari on iPhone and Chrome on Android, including layouts that scroll sideways, fields that zoom, and bars hidden by the notch.
 - **Leftovers** from earlier versions: old copies, duplicate libraries, design drift.
-- **Basics:** does it build, speed, search and sharing previews, error and empty states, and notes for the next person.
+- **Basics:** does it build, does the main button do anything, speed, search and sharing previews, error and empty states, and notes for the next person.
 
 At the end you get a verdict (**NO-SHIP**, **PASS WITH RISKS** or **PASS**) and a plain-language report in `.preflight/report.md`.
 

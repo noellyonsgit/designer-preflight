@@ -39,6 +39,7 @@ Licences were checked on 30 October 2026 against each repository's licence file 
 | [ios-safari-quirks](https://github.com/ssv445/claude-skills/blob/main/ios-safari-quirks/SKILL.md) in claude-skills | ssv445 | No licence file | Idea only | Pointer to iOS Safari behaviours worth checking (Intelligent Tracking Prevention storage limits, user-activation rules). Linked and credited; nothing copied. |
 | [production-checklist skill](https://byshawnchee.vercel.app/projects/preflight-skill) | Shawn Chee | Not stated | Idea only | Stack auto-detection with PASS / FAIL / MANUAL items and a ship / no-ship verdict. Linked and credited; nothing copied. |
 | [code-change-verification](https://github.com/aiagentskills/skills/tree/main/skills/code-change-verification) | aiagentskills | No licence file | Idea only | Propose targeted verification for each change. Linked and credited; nothing copied. |
+| [skills](https://github.com/mattpocock/skills) | Matt Pocock | MIT | Idea | Press the main action and treat a control that does nothing as a finding; when two components are the same control, say what behaviour would disappear if one is removed; keep a pass on one kind of check from standing in for the others. |
 
 ## Research
 

@@ -195,7 +195,7 @@ export function driftFindings(project, stack) {
       file: involved[0].file,
       what: involved.length === 2 ? `${names[0]} and ${names[1]} both act as ${article(role)} ${role}, and both have a ${shared.join(' and ')} setting.` : `${involved.length} components act as ${article(role)} ${role} and share a ${shared.join(' and ')} setting: ${shown}.`,
       why: 'This usually means the control was rebuilt instead of reused. Each copy drifts, and an engineer often rewrites them into one rather than reviewing the screen.',
-      fix: `Keep one ${role}, use its ${shared[0]} setting for the differences, and point the other screens at it.`,
+      fix: `Keep one ${role}. Before you delete the others, write down what each one does that the one you keep does not, such as a size, a colour, an icon or a loading state, and move that into the ${shared[0]} setting. Anything you cannot move would disappear for the people using that copy. Then point the other screens at the one you keep.`,
       evidence: involved.slice(0, 6).map((item) => item.file).join('\n'),
       evidenceKey: `overlap-${role}`,
     })
